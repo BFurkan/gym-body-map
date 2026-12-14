@@ -1,0 +1,9 @@
+# Changelog
+
+## 1.0.0 (2026-12-04)
+- Muscle map without skin, front and back, 14 muscle groups
+- 113 exercises with start and end photos and steps from Free Exercise DB (public domain)
+- Week planner with one day picker, toggle add and remove, undo, copy and clear
+- 6 ready-made programs, community programs credited
+- Installable app with offline cache of every page and photo
+- Light and dark themes in the furkanbayar.com style
