@@ -2,7 +2,7 @@
 Run after adding or removing files:  python tools/make_sw.py
 Bump VERSION when anything changes so phones pick up the new files."""
 import os, json, pathlib
-VERSION = "gbm-v1"
+VERSION = "gbm-v2"
 root = pathlib.Path(__file__).resolve().parent.parent
 files = ["./", "index.html", "manifest.webmanifest", "css/styles.css", "js/app.js", "data/exercises.js", "data/programs.js"]
 for folder in ("icons", "img"):

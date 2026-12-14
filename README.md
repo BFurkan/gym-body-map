@@ -2,7 +2,7 @@
 
 Tap a muscle on a body map to see the exercises that train it, with start and end photos and step-by-step instructions. Build your training week, or load a ready-made program. It works offline and installs on your phone like an app.
 
-**Live:** https://gym.furkanbayar.com (coming soon) · Part of [furkanbayar.com](https://furkanbayar.com) projects
+**Live:** https://bfurkan.github.io/gym-body-map/ · [Project page, install guide and safety notes](https://furkanbayar.com/articles/gym-body-map) on furkanbayar.com
 
 ![Gym Body Map on desktop](docs/desktop.png)
 
