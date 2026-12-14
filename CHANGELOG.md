@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.0 (2026-12-13)
+- Theme button: Auto (follows the device), Light or Dark, remembered on the device
+
 ## 1.0.1 (2026-12-13)
 - Header links to the project page on furkanbayar.com, with install and safety notes
 - Offline cache version bumped so installed apps pick up the change

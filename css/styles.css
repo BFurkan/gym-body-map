@@ -103,4 +103,5 @@ select{border:1px solid var(--line);background:var(--bg);border-radius:8px;paddi
 .src{font-size:14px;color:var(--soft)}
 a.src{color:var(--acc)}
 .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:600px){.side{align-items:flex-start}}

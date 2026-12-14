@@ -58,6 +58,12 @@ $('undo').addEventListener('click',()=>{if(!prev){note('Nothing to undo.');retur
 $('clear').addEventListener('click',()=>{keep();DAYS.forEach(d=>plan[d]=[]);save();all();note('Week cleared. Undo brings it back.')});
 $('copy').addEventListener('click',async()=>{const txt=DAYS.map(d=>d+': '+(plan[d].length?plan[d].map(x=>`${x.name} (${x.sets})`).join(', '):'Rest')).join('\n');try{await navigator.clipboard.writeText(txt);note('Plan copied.')}catch(e){note('Copy was blocked here. Select the week and copy it by hand.')}});
 all();
+// Colour theme: Auto follows the device, or pick Light or Dark. Saved on this device.
+{const TK='gym-body-map-theme',NAMES={auto:'Auto',light:'Light',dark:'Dark'},NEXT={auto:'light',light:'dark',dark:'auto'};
+let theme='auto';try{const t=localStorage.getItem(TK);if(t==='light'||t==='dark')theme=t}catch(e){}
+const show=()=>{if(theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=theme;$('theme').textContent='Theme: '+NAMES[theme];$('theme').setAttribute('aria-label','Colour theme: '+NAMES[theme]+'. Tap to change.')};
+$('theme').addEventListener('click',()=>{theme=NEXT[theme];try{theme==='auto'?localStorage.removeItem(TK):localStorage.setItem(TK,theme)}catch(e){}show()});
+show()}
 // Installable app: offline cache and an install button where the browser offers one.
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 let promptEv=null;
