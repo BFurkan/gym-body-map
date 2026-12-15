@@ -28,5 +28,9 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
 // Offline cache.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   try { navigator.serviceWorker.register('sw.js').catch(() => {}) } catch (e) {}
+  // When a new version takes over, reload once so the page and its styles match. A workout in progress is saved, so nothing is lost.
+  const had = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload() } });
 }
 }

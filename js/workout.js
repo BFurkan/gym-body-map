@@ -103,48 +103,47 @@ function paintStart() {
 // ---------- Running workout ----------
 function paintRun() {
   const m = cur(), p = parse(m.sets), k = setNo(), lastMove = sess.i === sess.moves.length - 1, moveDone = k >= m.n, last = lastFor(m.name);
-  const next = sess.moves[sess.i + 1];
-  const img = INFO[m.name] && INFO[m.name].img.length ? `<div class="ph">${INFO[m.name].img.map((u, i) => `<img src="${esc(u)}" alt="${esc(m.name)}, ${i ? 'end' : 'start'} position">`).join('')}<b>Start → end</b></div>` : '';
-  const steps = INFO[m.name] && INFO[m.name].steps.length ? `<details><summary>Step by step</summary><ol>${INFO[m.name].steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details>` : '';
-  let panel;
+  const next = sess.moves[sess.i + 1], pics = INFO[m.name] ? INFO[m.name].img : [];
+  const steps = INFO[m.name] && INFO[m.name].steps.length ? `<details class="wsteps"><summary>How to do it</summary><ol>${INFO[m.name].steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details>` : '';
+  const step = (f, d, lbl) => `<button class="stp" type="button" data-step="${f}:${d}" aria-label="${lbl}">${d < 0 ? '−' : '+'}</button>`;
+  let label, clock, body;
   if (sess.phase === 'pause') {
-    panel = `<div class="phase"><div class="lbl">Paused</div><div class="clock">${fmt(period())}</div><p class="next">The clocks are stopped.</p><button class="btn" type="button" data-act="unpause">▶ Resume</button></div>`;
+    label = 'Paused'; clock = fmt(period());
+    body = `<button class="btn wbig" type="button" data-act="unpause">▶ Resume</button>`;
   } else if (sess.phase === 'work') {
     const d = sess.draft || (sess.draft = draftFor());
-    panel = `<div class="phase"><div class="lbl">Set ${k + 1} of ${m.n} · go</div><div class="clock" data-t="clock">${fmt(period())}</div>
-      <div class="inputs">
-        <label>${p.timed ? 'Seconds' : 'Reps'}<span class="num"><button type="button" data-step="reps:-1" aria-label="One less">−</button><input id="reps" inputmode="numeric" value="${esc(d.reps)}" aria-label="${p.timed ? 'Seconds' : 'Reps'} done"><button type="button" data-step="reps:1" aria-label="One more">+</button></span></label>
-        <label><span class="wlabel">Weight <button class="unit" type="button" data-act="unit" aria-label="Change unit, now ${unit}">${unit} ⇄</button></span><span class="num"><button type="button" data-step="weight:-${unit === 'kg' ? 2.5 : 5}" aria-label="Less weight">−</button><input id="weight" inputmode="decimal" value="${esc(d.weight)}" placeholder="–" aria-label="Weight in ${unit}, empty for bodyweight"><button type="button" data-step="weight:${unit === 'kg' ? 2.5 : 5}" aria-label="More weight">+</button></span></label>
+    label = `Set ${k + 1} of ${m.n}`; clock = fmt(period());
+    body = `<div class="wins">
+        <div class="win"><span class="wl">${p.timed ? 'Seconds' : 'Reps'}</span><div class="wnum">${step('reps', -1, 'One less')}<input id="reps" inputmode="numeric" value="${esc(d.reps)}" aria-label="${p.timed ? 'Seconds' : 'Reps'} done">${step('reps', 1, 'One more')}</div></div>
+        <div class="win"><span class="wl">Weight <button class="unit" type="button" data-act="unit" aria-label="Change unit, now ${unit}">${unit}</button></span><div class="wnum">${step('weight', -(unit === 'kg' ? 2.5 : 5), 'Less weight')}<input id="weight" inputmode="decimal" value="${esc(d.weight)}" placeholder="—" aria-label="Weight in ${unit}, empty for bodyweight">${step('weight', unit === 'kg' ? 2.5 : 5, 'More weight')}</div></div>
       </div>
-      <button class="btn" type="button" data-act="done">${k + 1 >= m.n && lastMove ? '✓ Last set done · finish' : `✓ Set done · rest ${mins(m.rest)}`}</button></div>`;
+      <button class="btn wbig" type="button" data-act="done">${k + 1 >= m.n && lastMove ? '✓ Last set done' : '✓ Set done'}</button>`;
   } else {
     const left = m.rest * 1000 - period(), over = left <= 0;
-    const what = moveDone ? (next ? `Next move: <b>${esc(next.name)}</b> · ${esc(next.sets)}` : '') : `Next: set ${k + 1} of ${m.n}`;
-    panel = `<div class="phase rest${over ? ' over' : ''}" data-t="phase"><div class="lbl" data-t="rlbl">${over ? 'Rest is over' : 'Rest'}</div><div class="clock" data-t="clock">${over ? '+' + fmt(-left) : fmt(left)}</div>
-      <div class="adj"><button type="button" data-act="rest:-15">−15 s</button><button type="button" data-act="rest:15">+15 s</button></div>
-      <button class="btn" type="button" data-act="go">${moveDone ? (next ? `Start next move →` : 'Finish workout') : `▶ Start set ${k + 1}`}</button>
-      ${moveDone ? `<p class="next"><button class="ghost" type="button" data-act="extra">+ One more set of ${esc(m.name)}</button></p>` : ''}
-      <p class="next">${what}</p></div>`;
+    label = over ? 'Rest is over' : 'Rest'; clock = over ? '+' + fmt(-left) : fmt(left);
+    body = `<div class="wadj"><button type="button" data-act="rest:-15">−15 s</button><button type="button" data-act="rest:15">+15 s</button></div>
+      <button class="btn wbig" type="button" data-act="go">${moveDone ? (next ? 'Next move →' : 'Finish workout') : `▶ Start set ${k + 1}`}</button>
+      <p class="wnext">${moveDone ? (next ? `Up next: <b>${esc(next.name)}</b> · ${esc(next.sets)}` : 'That was the last move.') + ` <button class="lnk" type="button" data-act="extra">+ one more set</button>` : `Up next: set ${k + 1} of ${m.n}`}</p>`;
   }
-  $('runv').innerHTML = `
-    <div class="stats"><div class="stat tot"><small>Total</small><b data-t="total"></b></div><div class="stat"><small>Moving</small><b data-t="work"></b></div><div class="stat"><small>Rest</small><b data-t="rest"></b></div>
-      ${sess.phase === 'pause' ? '' : `<button class="ghost" type="button" data-act="pause" aria-label="Pause the clocks">❚❚</button>`}</div>
+  $('runv').innerHTML = `<div class="wk2">
+    <div class="wtop"><span>Move ${sess.i + 1} of ${sess.moves.length} · ${LONG[sess.day]}</span>${sess.phase === 'pause' ? '' : '<button class="icon" type="button" data-act="pause" aria-label="Pause the clocks">❚❚</button>'}</div>
     <div class="prog" aria-hidden="true">${sess.moves.map((x, i) => `<i class="${i < sess.i || x.log.length >= x.n && i === sess.i ? 'done' : i === sess.i ? 'now' : ''}"></i>`).join('')}</div>
-    <div class="mvhead"><h2>${esc(m.name)}</h2><small>Move ${sess.i + 1} of ${sess.moves.length} · ${LONG[sess.day]}</small></div>
-    <div class="run">
-      <div>${img}${steps}</div>
-      <div>
-        <p class="setline">Target <b>${esc(m.sets)}</b>${p.timed ? '' : ' reps'} · ${loadOf(m.name)} load</p>
-        ${last ? `<p class="last">Last time (${new Date(last.date).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})}): ${esc(setsText(last.sets, last.unit))}</p>` : '<p class="last">First time logging this move.</p>'}
-        ${panel}
-        ${m.log.length ? `<ul class="logged" aria-label="Sets done">${m.log.map((s, i) => `<li>Set ${i + 1}: <b>${s.reps}</b>${s.weight ? ` × ${s.weight} ${unit}` : ''}</li>`).join('')}</ul>` : ''}
-      </div>
+    <div class="wmove">
+      ${pics.length ? `<button class="wthumb" type="button" data-act="zoom" aria-label="Show bigger pictures of ${esc(m.name)}"><img src="${esc(pics[0])}" alt=""><span>⤢</span></button>` : ''}
+      <div><h2>${esc(m.name)}</h2><p>Target <b>${esc(m.sets)}</b>${p.timed ? '' : ' reps'} · ${loadOf(m.name)}</p>
+        <p class="wlast">${last ? `Last time: ${esc(setsText(last.sets, last.unit))}` : 'First time logging this move'}</p></div>
     </div>
-    <div class="foot">
-      ${!lastMove ? `<button class="ghost" type="button" data-act="skip">Skip to next move</button>` : ''}
-      <button class="ghost" type="button" data-act="finish">${confirmKey === 'finish' ? 'Tap again to finish now' : 'Finish workout'}</button>
-      <a class="ghost" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" href="./#plan">Back to my week</a>
-    </div>`;
+    <div class="wclock ${sess.phase}" data-t="phase">
+      <div class="wlabel" data-t="rlbl">${label}</div>
+      <div class="wtime" data-t="clock">${clock}</div>
+      <div class="wsub"><div><small>Total</small><b data-t="total"></b></div><div><small>Moving</small><b data-t="work"></b></div><div><small>Rest</small><b data-t="rest"></b></div></div>
+    </div>
+    ${body}
+    ${m.log.length ? `<ul class="logged" aria-label="Sets done">${m.log.map((s, i) => `<li>Set ${i + 1}: <b>${esc(s.reps)}</b>${s.weight ? ` × ${esc(s.weight)} ${unit}` : ''}</li>`).join('')}</ul>` : ''}
+    ${steps}
+    <div class="wfoot">${!lastMove ? '<button class="lnk" type="button" data-act="skip">Skip this move</button>' : ''}<button class="lnk" type="button" data-act="finish">${confirmKey === 'finish' ? 'Tap again to finish now' : 'Finish workout'}</button></div>
+  </div>
+  <div class="zoom" id="zoom" data-act="unzoom" hidden><button class="zx" type="button" data-act="unzoom" aria-label="Close">×</button><div class="zimgs">${pics.map((u, i) => `<figure><img src="${esc(u)}" alt="${esc(m.name)}, ${i ? 'end' : 'start'} position"><figcaption>${i ? 'End' : 'Start'}</figcaption></figure>`).join('')}</div></div>`;
   tick();
 }
 
@@ -222,6 +221,7 @@ function show(v, stay) {
 }
 function render() { if (sess && !$('runv').hidden) paintRun() }
 
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('zoom')) $('zoom').hidden = true });
 document.addEventListener('input', e => { if (sess && (e.target.id === 'reps' || e.target.id === 'weight')) { readDraft(); saveSess() } });
 document.addEventListener('click', ev => {
   const t = ev.target.closest('[data-act],[data-pickday],[data-rest],[data-step],[data-del]'); if (!t) return;
@@ -240,6 +240,8 @@ document.addEventListener('click', ev => {
   else if (a === 'pause') { readDraft(); bank(); sess.resumeTo = sess.phase; sess.phase = 'pause'; saveSess(); paintRun() }
   else if (a === 'unpause') { sess.phase = sess.resumeTo || 'work'; sess.since = now(); saveSess(); unlockAudio(); keepAwake(); paintRun() }
   else if (a && a.startsWith('rest:')) { const m = cur(); m.rest = Math.max(0, m.rest + +a.slice(5)); if (m.rest * 1000 > period()) sess.beeped = false; saveSess(); tick(); }
+  else if (a === 'zoom') { $('zoom').hidden = false }
+  else if (a === 'unzoom') { $('zoom').hidden = true }
   else if (a === 'unit') { readDraft(); unit = unit === 'kg' ? 'lb' : 'kg'; put(K.unit, unit); paintRun() }
   else if (a === 'finish') { if (prevConfirm === 'finish') finish(); else { confirmKey = 'finish'; readDraft(); paintRun() } }
   else if (a === 'again') { plan = get(K.plan, plan); show('start') }

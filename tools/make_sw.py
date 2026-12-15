@@ -1,8 +1,9 @@
 """Writes sw.js with the list of files to keep offline.
 Run after adding or removing files:  python tools/make_sw.py
-Bump VERSION when anything changes so phones pick up the new files."""
+Bump VERSION when anything changes so phones pick up the new files,
+and bump the ?v= number on the css and js links in index.html and workout.html."""
 import os, json, pathlib
-VERSION = "gbm-v4"
+VERSION = "gbm-v5"
 root = pathlib.Path(__file__).resolve().parent.parent
 files = ["./", "index.html", "workout.html", "manifest.webmanifest", "css/styles.css", "js/common.js", "js/app.js", "js/workout.js", "data/exercises.js", "data/programs.js"]
 for folder in ("icons", "img"):
@@ -22,11 +23,21 @@ self.addEventListener('fetch', e => {{
   const url = new URL(req.url);
   const font = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (url.origin !== location.origin && !font) return;
-  // Cache first, then the network; new responses are stored for next time.
-  e.respondWith(caches.match(req, {{ ignoreSearch: true }}).then(hit => hit || fetch(req).then(res => {{
-    if (res.ok || res.type === 'opaque') {{ const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }}
-    return res;
-  }}).catch(() => req.mode === 'navigate' ? caches.match('index.html') : undefined)));
+  const store = res => {{ if (res.ok || res.type === 'opaque') {{ const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }} return res; }};
+  // Photos, icons and fonts never change: cache first.
+  if (font || url.pathname.includes('/img/') || url.pathname.includes('/icons/')) {{
+    e.respondWith(caches.match(req, {{ ignoreSearch: true }}).then(hit => hit || fetch(req).then(store)));
+    return;
+  }}
+  // Pages, scripts, styles and data: network first so an update is never half old, half new.
+  // Offline, or on a slow network after 3 s, the saved copy is used.
+  e.respondWith(new Promise(resolve => {{
+    let done = false;
+    const fallback = () => caches.match(req, {{ ignoreSearch: true }}).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : undefined));
+    const t = setTimeout(() => fallback().then(hit => {{ if (hit && !done) {{ done = true; resolve(hit); }} }}), 3000);
+    fetch(req, {{ cache: 'no-cache' }}).then(res => {{ clearTimeout(t); if (!done) {{ done = true; resolve(store(res)); }} }})
+      .catch(() => {{ clearTimeout(t); fallback().then(hit => {{ if (!done) {{ done = true; resolve(hit || Response.error()); }} }}); }});
+  }}));
 }});
 """
 (root / "sw.js").write_text(sw)

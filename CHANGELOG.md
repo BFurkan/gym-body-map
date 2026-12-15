@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 (2026-12-14)
+- Workout screen redesigned: big clock for the set or rest, total, moving and rest under it, big reps and weight steppers, small picture that opens full screen
+- Updates load cleanly: pages, scripts and styles now come from the network first (saved copy when offline), and the app reloads once when a new version is ready
+
 ## 1.2.0 (2026-12-14)
 - Navbar on every page: Body map, My week, Programs, History, Workout
 - Workout mode (workout.html): start today's plan or any day; total, moving and rest clocks; rest countdown with beep and vibration; reps and weight per set with last time filled in; pause, skip, extra set, finish
