@@ -15,18 +15,31 @@
 <script>try{var t=localStorage.getItem('gym-body-map-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
+<nav class="nav" aria-label="Sections">
+  <div class="wrap navin">
+    <a class="brand" href="#top">Gym Body Map</a>
+    <div class="links">
+      <a href="#bodymap">Body map</a>
+      <a href="#plan">My week</a>
+      <a href="#programs">Programs</a>
+      <a href="workout.html#history">History</a>
+      <a class="go" href="workout.html">▶ Workout</a>
+    </div>
+    <button class="ghost tbtn" id="theme" type="button" title="Change the colour theme"><span class="tl">Theme: </span>Auto</button>
+  </div>
+</nav>
 
-<header class="band" style="padding-bottom:0">
+<header class="band" id="top" style="padding-bottom:0">
   <div class="wrap top">
     <div>
       <h1>Gym body map</h1>
       <p>Tap a muscle to see the moves that train it, then add them to your week.</p>
     </div>
-    <div class="side"><span class="sample">A <a href="https://furkanbayar.com/projects/gym-body-map" target="_blank" rel="noopener" style="color:inherit">furkanbayar.com</a> project · 113 exercises with photos</span><div class="btns"><button class="ghost" id="theme" type="button" title="Change the colour theme">Theme: Auto</button><button class="ghost" id="install" type="button" hidden>Install app</button></div><span class="sample" id="ioshint" hidden>On iPhone: Share, then Add to Home Screen</span></div>
+    <div class="side"><span class="sample">A <a href="https://furkanbayar.com/projects/gym-body-map" target="_blank" rel="noopener" style="color:inherit">furkanbayar.com</a> project · 113 exercises with photos</span><div class="btns"><button class="ghost" id="install" type="button" hidden>Install app</button></div><span class="sample" id="ioshint" hidden>On iPhone: Share, then Add to Home Screen</span></div>
   </div>
 </header>
 
-<main class="band">
+<main class="band" id="bodymap">
   <div class="wrap main">
     <section aria-label="Body map">
       <div class="map" id="map">
@@ -46,7 +59,7 @@
   </div>
 </main>
 
-<section class="band" style="padding-top:0">
+<section class="band" id="plan" style="padding-top:0">
   <div class="wrap">
     <div class="planhead">
       <h2>Your week</h2>
@@ -56,6 +69,7 @@
         <button class="ghost" id="undo" type="button">Undo</button>
         <button class="ghost" id="copy" type="button">Copy plan</button>
         <button class="ghost" id="clear" type="button">Clear</button>
+        <a class="btn" id="startbtn" href="workout.html">▶ Start today's workout</a>
       </div>
     </div>
     <div class="week" id="week"></div>
@@ -63,7 +77,7 @@
   </div>
 </section>
 
-<section class="band" style="padding-top:0">
+<section class="band" id="programs" style="padding-top:0">
   <div class="wrap">
     <div class="planhead"><h2>Ready-made programs</h2><span class="sample">Free community programs credited to their authors, plus general templates</span></div>
     <div class="progs" id="progs"></div>
@@ -71,6 +85,7 @@
 </section>
 
 
+<script src="js/common.js"></script>
 <script src="data/exercises.js"></script>
 <script src="data/programs.js"></script>
 <script src="js/app.js"></script>

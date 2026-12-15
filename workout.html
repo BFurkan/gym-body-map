@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workout · Gym Body Map</title>
+<meta name="description" content="Start today's workout from your Gym Body Map plan: set and rest timers, reps and weights, and a history saved on your device.">
+<meta name="theme-color" content="#6b46c1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<script>try{var t=localStorage.getItem('gym-body-map-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<nav class="nav" aria-label="Sections">
+  <div class="wrap navin">
+    <a class="brand" href="./">Gym Body Map</a>
+    <div class="links">
+      <a href="./#bodymap">Body map</a>
+      <a href="./#plan">My week</a>
+      <a href="./#programs">Programs</a>
+      <a href="#history">History</a>
+      <a class="go" href="workout.html" aria-current="page">▶ Workout</a>
+    </div>
+    <button class="ghost tbtn" id="theme" type="button" title="Change the colour theme"><span class="tl">Theme: </span>Auto</button>
+  </div>
+</nav>
+
+<main class="band wk">
+  <div class="wrap">
+    <!-- Start: pick the day (today by default) and start -->
+    <section id="startv" aria-label="Start a workout"></section>
+    <!-- Running workout -->
+    <section id="runv" aria-label="Workout in progress" hidden></section>
+    <!-- Summary after Finish -->
+    <section id="donev" aria-label="Workout summary" hidden></section>
+  </div>
+</main>
+
+<section class="band" id="history" style="padding-top:0">
+  <div class="wrap">
+    <div class="planhead"><h2>History</h2><span class="sample">Saved on this device</span></div>
+    <div class="hist" id="hist"></div>
+    <div class="backup">
+      <p><b>Keep your data safe.</b> Your plan and history are saved in this browser on this device, and stay there when you close the app. They are lost only if you uninstall the app or clear the browser's data. Save a backup file now and then, and open it on a new phone to move everything across.</p>
+      <div class="tools">
+        <button class="ghost" id="export" type="button">Save backup file</button>
+        <label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">Open backup file<input id="import" type="file" accept="application/json,.json" hidden></label>
+      </div>
+      <p class="note" id="bnote" style="margin:10px 0 0"></p>
+    </div>
+  </div>
+</section>
+
+<script src="js/common.js"></script>
+<script src="data/exercises.js"></script>
+<script src="js/workout.js"></script>
+</body>
+</html>

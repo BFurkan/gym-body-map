@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 (2026-12-14)
+- Navbar on every page: Body map, My week, Programs, History, Workout
+- Workout mode (workout.html): start today's plan or any day; total, moving and rest clocks; rest countdown with beep and vibration; reps and weight per set with last time filled in; pause, skip, extra set, finish
+- The workout survives closing the app: reopen and continue where you left off
+- History of finished workouts, saved on the device, with a backup file to save and open on another phone
+- App shortcuts (long-press the icon): Start workout, History
+
 ## 1.1.0 (2026-12-13)
 - Theme button: Auto (follows the device), Light or Dark, remembered on the device
 

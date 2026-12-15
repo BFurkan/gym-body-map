@@ -10,6 +10,7 @@ try{plan=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){plan=null}
 if(!plan){plan={};DAYS.forEach(d=>plan[d]=[]);plan.Mon=[P('back','Pull-up'),P('back','Barbell row'),P('biceps','Barbell curl')];plan.Thu=[P('chest','Barbell bench press'),P('triceps','Rope pushdown')]}
 DAYS.forEach(d=>{if(!Array.isArray(plan[d]))plan[d]=[]});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(plan))}catch(e){}};
+save();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const $=id=>document.getElementById(id);
@@ -36,15 +37,16 @@ function paintWeek(){
   $('week').innerHTML=DAYS.map(d=>{const l=plan[d];return `<div class="day${d===day?' active':''}" data-day="${d}"><h3>${d}<span>${l.length?l.length+(l.length>1?' moves':' move'):''}</span></h3>${d===day?'<span class="tag">Adding here</span>':''}`+
    (l.length?`<ul>${l.map((x,i)=>`<li><span>${esc(x.name)}<small>${esc(M[x.m]?M[x.m].n:'')} · <span class="nw">${esc(x.sets)}</span></small></span><button class="x" type="button" data-del="${d}:${i}" aria-label="Remove ${esc(x.name)} from ${d}">×</button></li>`).join('')}</ul>`:'<p class="rest">Rest day</p>')+`</div>`}).join('');
 }
-function all(){paintMap();paintBar();paintEx();paintWeek()}
+function paintStart(){const today=DAYS[(new Date().getDay()+6)%7],n=plan[today].length;$('startbtn').textContent=n?`▶ Start ${today} workout`:'▶ Start a workout';$('startbtn').href='workout.html?day='+today}
+function all(){paintMap();paintBar();paintEx();paintWeek();paintStart()}
 function keep(){prev=clone(plan)}
 
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-m],[data-pick],[data-add],[data-del],[data-day]');if(!t)return;
   if(t.dataset.pick||t.dataset.m){sel=t.dataset.pick||t.dataset.m;paintMap();paintEx();if(t.dataset.m&&window.innerWidth<860)$('ex').scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(t.dataset.add!==undefined){const i=+t.dataset.add,e=M[sel].ex[i],d=day,k=plan[d].findIndex(x=>x.name===e[0]);keep();if(k>=0){plan[d].splice(k,1);note(`Removed ${e[0]} from ${d}.`)}else{plan[d].push({m:sel,name:e[0],sets:e[2]});note(`Added ${e[0]} to ${d}.`)}save();paintBar();paintEx();paintWeek();paintMap();return}
+  if(t.dataset.add!==undefined){const i=+t.dataset.add,e=M[sel].ex[i],d=day,k=plan[d].findIndex(x=>x.name===e[0]);keep();if(k>=0){plan[d].splice(k,1);note(`Removed ${e[0]} from ${d}.`)}else{plan[d].push({m:sel,name:e[0],sets:e[2]});note(`Added ${e[0]} to ${d}.`)}save();paintBar();paintEx();paintWeek();paintMap();paintStart();return}
   if(t.dataset.day&&!t.dataset.del){setDay(t.dataset.day);return}
-  if(t.dataset.del){const [d,i]=t.dataset.del.split(':');keep();const r=plan[d].splice(+i,1)[0];save();paintBar();paintEx();paintWeek();paintMap();note(`Removed ${r.name} from ${d}. Undo brings it back.`)}
+  if(t.dataset.del){const [d,i]=t.dataset.del.split(':');keep();const r=plan[d].splice(+i,1)[0];save();paintBar();paintEx();paintWeek();paintMap();paintStart();note(`Removed ${r.name} from ${d}. Undo brings it back.`)}
 });
 $('map').addEventListener('keydown',ev=>{const g=ev.target.closest('.m');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.querySelectorAll('.m').forEach(g=>{g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',M[g.dataset.m].n)});
@@ -58,14 +60,7 @@ $('undo').addEventListener('click',()=>{if(!prev){note('Nothing to undo.');retur
 $('clear').addEventListener('click',()=>{keep();DAYS.forEach(d=>plan[d]=[]);save();all();note('Week cleared. Undo brings it back.')});
 $('copy').addEventListener('click',async()=>{const txt=DAYS.map(d=>d+': '+(plan[d].length?plan[d].map(x=>`${x.name} (${x.sets})`).join(', '):'Rest')).join('\n');try{await navigator.clipboard.writeText(txt);note('Plan copied.')}catch(e){note('Copy was blocked here. Select the week and copy it by hand.')}});
 all();
-// Colour theme: Auto follows the device, or pick Light or Dark. Saved on this device.
-{const TK='gym-body-map-theme',NAMES={auto:'Auto',light:'Light',dark:'Dark'},NEXT={auto:'light',light:'dark',dark:'auto'};
-let theme='auto';try{const t=localStorage.getItem(TK);if(t==='light'||t==='dark')theme=t}catch(e){}
-const show=()=>{if(theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=theme;$('theme').textContent='Theme: '+NAMES[theme];$('theme').setAttribute('aria-label','Colour theme: '+NAMES[theme]+'. Tap to change.')};
-$('theme').addEventListener('click',()=>{theme=NEXT[theme];try{theme==='auto'?localStorage.removeItem(TK):localStorage.setItem(TK,theme)}catch(e){}show()});
-show()}
 // Installable app: offline cache and an install button where the browser offers one.
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 let promptEv=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEv=e;$('install').hidden=false});
 $('install').addEventListener('click',async()=>{if(!promptEv)return;promptEv.prompt();try{await promptEv.userChoice}catch(e){}promptEv=null;$('install').hidden=true});

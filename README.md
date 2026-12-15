@@ -18,6 +18,8 @@ Tap a muscle on a body map to see the exercises that train it, with start and en
 - **Week planner:** pick a day once, then add moves from any muscle. Muscles already in your week are highlighted on the map.
 - **6 ready-made programs:** full body for beginners, the Reddit PPL, bodyweight at home, upper/lower, abs and core, and arm focus. Community programs are credited and linked to their authors.
 - **Undo, copy plan, clear**, and your week is saved in your browser.
+- **Workout mode:** start today's plan (or any day) and follow it move by move. Total, moving and rest clocks, a rest countdown with a beep and vibration, reps and weight for every set with last time's numbers filled in, pause, skip and finish.
+- **History and backup:** finished workouts are saved on the device with times, sets and volume. Save a backup file and open it on another phone to move your plan and history.
 - **Installable and offline:** add it to your home screen; every page and photo is cached, so it works in a gym with no signal.
 - **Light and dark** themes, phone-first layout, keyboard friendly.
 
@@ -55,8 +57,11 @@ It is a static site, so any free static host works.
 
 ```
 index.html            page and the muscle drawing (SVG)
+workout.html          workout mode and history
 css/styles.css        all styles, light and dark
-js/app.js             map, exercise list, week planner, install and offline
+js/common.js          shared by both pages: theme button, offline cache
+js/app.js             map, exercise list, week planner, install button
+js/workout.js         workout timers, set log, history, backup file
 data/exercises.js     muscle groups, exercises, photos and steps
 data/programs.js      ready-made weekly programs
 img/                  exercise photos (start and end), WebP
